@@ -32,11 +32,14 @@ export function Cart() {
 
     try {
       setLoading(true);
-      const nft = await fetch("http://localhost:3000/deploy-collection", {
-        method: "POST",
-        headers: headers,
-        body: JSON.stringify(body),
-      });
+      const nft = await fetch(
+        "https://localpay.onrender.com/deploy-collection",
+        {
+          method: "POST",
+          headers: headers,
+          body: JSON.stringify(body),
+        }
+      );
       const data = await nft.json();
 
       // 1. Clear the cart logic
