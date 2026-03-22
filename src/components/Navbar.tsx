@@ -18,7 +18,7 @@ export function Navbar() {
     <nav className="navbar">
       <div className="nav-container">
         <Link to="/" style={{ textDecoration: "none" }}>
-          <h1 className="logo">💎 LocalPay</h1>
+          <h1 className="logo">🏛️ Winnie </h1>
         </Link>
 
         <div className="nav-links">

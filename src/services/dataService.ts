@@ -4,6 +4,23 @@ import supabase from '../utils/supabase';
 // Merchant ID (later make dynamic)
 const MERCHANT_ID = 'm_001';
 
+// True when running without real Supabase credentials (demo / hackathon mode)
+const DEMO_MODE = !import.meta.env.VITE_SUPABASE_URL;
+
+const LS_KEY = 'epfl_products';
+
+function localGetProducts(): MerchantData['inventory'] {
+    try {
+        return JSON.parse(localStorage.getItem(LS_KEY) || '[]');
+    } catch {
+        return [];
+    }
+}
+
+function localSaveProducts(products: MerchantData['inventory']) {
+    localStorage.setItem(LS_KEY, JSON.stringify(products));
+}
+
 // Toncenter Base API
 const TONCENTER_BASE = "https://toncenter.com/api/v3";
 
@@ -45,6 +62,16 @@ export const DataService = {
      * Fetch merchant products + sales from Supabase
      */
     getMerchantData: async (): Promise<MerchantData> => {
+        if (DEMO_MODE) {
+            return {
+                merchantId: MERCHANT_ID,
+                name: 'EPFL Stablecoins Store',
+                inventory: localGetProducts(),
+                sales_history: [],
+                last_updated: new Date().toISOString()
+            };
+        }
+
         try {
             const [products, sales] = await Promise.all([
                 supabase.from('products').select('*').eq('merchant_id', MERCHANT_ID),
@@ -53,7 +80,7 @@ export const DataService = {
 
             return {
                 merchantId: MERCHANT_ID,
-                name: 'LocalPay Official Store',
+                name: 'EPFL Stablecoins Store',
                 inventory: products.data?.map(p => ({
                     productId: p.id,
                     name: p.name,
@@ -73,11 +100,10 @@ export const DataService = {
 
         } catch (error) {
             console.error('Error fetching merchant data:', error);
-
             return {
                 merchantId: MERCHANT_ID,
-                name: 'Error',
-                inventory: [],
+                name: 'EPFL Stablecoins Store',
+                inventory: localGetProducts(),
                 sales_history: [],
                 last_updated: new Date().toISOString()
             };
@@ -186,6 +212,13 @@ export const DataService = {
      * Add product to Supabase
      */
     addProduct: async (product: Omit<MerchantData['inventory'][0], 'productId'>) => {
+        if (DEMO_MODE) {
+            const products = localGetProducts();
+            const newProduct = { ...product, productId: `p_${Date.now()}` };
+            localSaveProducts([...products, newProduct]);
+            return newProduct;
+        }
+
         const { data, error } = await supabase.from('products').insert({
             merchant_id: MERCHANT_ID,
             name: product.name,
@@ -204,6 +237,14 @@ export const DataService = {
      * Update product fields
      */
     updateProduct: async (productId: string, updates: Partial<Omit<MerchantData['inventory'][0], 'productId'>>) => {
+        if (DEMO_MODE) {
+            const products = localGetProducts().map(p =>
+                p.productId === productId ? { ...p, ...updates } : p
+            );
+            localSaveProducts(products);
+            return products.find(p => p.productId === productId);
+        }
+
         const { data, error } = await supabase.from('products').update({
             name: updates.name,
             price: updates.price,
@@ -221,6 +262,11 @@ export const DataService = {
      * Delete product
      */
     deleteProduct: async (productId: string) => {
+        if (DEMO_MODE) {
+            localSaveProducts(localGetProducts().filter(p => p.productId !== productId));
+            return;
+        }
+
         const { error } = await supabase.from('products').delete().eq('id', productId);
         if (error) throw error;
     }

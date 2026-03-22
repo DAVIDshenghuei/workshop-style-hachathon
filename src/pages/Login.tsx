@@ -42,11 +42,14 @@ export function Login() {
                 width: '100%',
                 backdropFilter: 'blur(10px)'
             }}>
-                <h1 style={{ fontSize: '2.5rem', marginBottom: '1rem', background: 'linear-gradient(45deg, #0088cc, #a64dff)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
-                    LocalPay
+                <div style={{ marginBottom: '0.5rem', fontSize: '0.85rem', letterSpacing: '0.15em', textTransform: 'uppercase', color: '#ff6b6b', fontWeight: 700 }}>
+                    Wisemanager-
+                </div>
+                <h1 style={{ fontSize: '2.2rem', marginBottom: '0.75rem', background: 'linear-gradient(45deg, #ff4d4d, #E1001A)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', fontWeight: 800, lineHeight: 1.2 }}>
+                    Winnie
                 </h1>
-                <p style={{ color: '#a0a0a0', marginBottom: '2.5rem', fontSize: '1.1rem' }}>
-                    Connect your wallet to start shopping or selling.
+                <p style={{ color: '#a0a0a0', marginBottom: '2.5rem', fontSize: '1.05rem' }}>
+                    Connect your TON wallet to explore stablecoin-powered commerce.
                 </p>
 
                 <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '2.5rem' }}>
